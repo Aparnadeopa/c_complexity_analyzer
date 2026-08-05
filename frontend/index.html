@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>C Complexity Analyzer — Time & Space</title>
+  <meta name="description" content="Analyze the Big-O time and space complexity of any C code snippet or function instantly." />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ── Header ──────────────────────────────────────────────────────── -->
+<header id="header" role="banner">
+  <div class="header-brand">
+    <div class="header-logo" aria-hidden="true">
+      <svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="14" cy="14" r="13" stroke="url(#g1)" stroke-width="2"/>
+        <path d="M8 14h5M14 8v5M19 14h-5M14 19v-5" stroke="url(#g1)" stroke-width="2" stroke-linecap="round"/>
+        <defs>
+          <linearGradient id="g1" x1="0" y1="0" x2="28" y2="28" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#a855f7"/>
+            <stop offset="1" stop-color="#06b6d4"/>
+          </linearGradient>
+        </defs>
+      </svg>
+    </div>
+    <div>
+      <div class="header-title">C Complexity Analyzer</div>
+      <div class="header-sub">Time &amp; Space Complexity · Big-O Analysis</div>
+    </div>
+  </div>
+  <div class="header-controls">
+    <span class="header-badge">pycparser · FastAPI</span>
+    <div class="header-status" id="header-status">
+      <span class="status-dot" id="status-dot"></span>
+      <span id="status-text">Ready</span>
+    </div>
+  </div>
+</header>
+
+<!-- ── Main layout ─────────────────────────────────────────────────── -->
+<main id="app" role="main">
+
+  <!-- ── LEFT: Editor Panel ──────────────────────────────────────── -->
+  <section id="editor-panel" aria-label="Code Input">
+
+    <!-- Editor toolbar -->
+    <div class="editor-toolbar">
+      <div class="toolbar-left">
+        <div class="toolbar-title">
+          <span class="dot dot-red"></span>
+          <span class="dot dot-yellow"></span>
+          <span class="dot dot-green"></span>
+          <span class="toolbar-filename">input.c</span>
+        </div>
+      </div>
+      <div class="toolbar-right">
+        <select id="preset-select" class="toolbar-select" aria-label="Load preset algorithm" title="Load a preset algorithm">
+          <option value="" disabled selected>📂 Presets…</option>
+          <option value="bubble_sort">Bubble Sort — O(n²)</option>
+          <option value="binary_search">Binary Search — O(log n)</option>
+          <option value="fibonacci">Recursive Fibonacci — O(2ⁿ)</option>
+          <option value="merge_sort">Merge Sort — O(n log n)</option>
+          <option value="triple_loop">Matrix Multiply — O(n³)</option>
+          <option value="dynamic_alloc">Dynamic Alloc — malloc(n)</option>
+        </select>
+        <input type="file" id="file-upload" accept=".c,.h,.cpp,.txt" style="display:none;" />
+        <button id="btn-upload" class="toolbar-btn" title="Upload a .c file">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          Upload
+        </button>
+        <button id="btn-clear" class="toolbar-btn" title="Clear editor">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a1 1 0 011-1h4a1 1 0 011 1v2"/></svg>
+          Clear
+        </button>
+      </div>
+    </div>
+
+    <!-- Code editor with line numbers -->
+    <div class="editor-wrapper">
+      <div id="line-numbers" class="line-numbers" aria-hidden="true">1</div>
+      <textarea
+        id="code-input"
+        class="code-textarea"
+        spellcheck="false"
+        autocomplete="off"
+        autocorrect="off"
+        autocapitalize="off"
+        placeholder="// Enter any C code here — full file OR a bare function/snippet
+// Supports: full programs, single functions, bare loops, expressions
+
+int binarySearch(int arr[], int n, int target) {
+    int left = 0, right = n - 1;
+    while (left <= right) {
+        int mid = left + (right - left) / 2;
+        if (arr[mid] == target) return mid;
+        else if (arr[mid] < target) left = mid + 1;
+        else right = mid - 1;
+    }
+    return -1;
+}"
+      ></textarea>
+    </div>
+
+    <!-- Analyze button -->
+    <div class="editor-footer">
+      <div class="footer-hint">
+        <kbd>Ctrl</kbd><span>+</span><kbd>Enter</kbd> to analyze
+      </div>
+      <button id="btn-analyze" aria-label="Analyze code complexity" title="Ctrl+Enter">
+        <div class="btn-spinner" aria-hidden="true"></div>
+        <svg class="btn-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        <span class="btn-text">Analyze</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- ── RIGHT: Output Panels ─────────────────────────────────────── -->
+  <section id="output-panel" aria-label="Analysis Output">
+
+    <!-- Time Complexity Box -->
+    <div class="output-box" id="time-box" aria-label="Time Complexity Result">
+      <div class="output-box-header time-header">
+        <div class="output-box-title">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          Time Complexity
+        </div>
+        <div class="output-box-label">Worst-case Big-O</div>
+      </div>
+      <div class="output-box-body" id="time-body">
+        <!-- idle state -->
+        <div class="idle-state" id="time-idle">
+          <div class="idle-icon">⏱</div>
+          <div class="idle-text">Awaiting analysis…</div>
+          <div class="idle-sub">Enter C code and click <strong>Analyze</strong></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Space Complexity Box -->
+    <div class="output-box" id="space-box" aria-label="Space Complexity Result">
+      <div class="output-box-header space-header">
+        <div class="output-box-title">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+          Space Complexity
+        </div>
+        <div class="output-box-label">Worst-case Big-O</div>
+      </div>
+      <div class="output-box-body" id="space-body">
+        <!-- idle state -->
+        <div class="idle-state" id="space-idle">
+          <div class="idle-icon">📦</div>
+          <div class="idle-text">Awaiting analysis…</div>
+          <div class="idle-sub">Enter C code and click <strong>Analyze</strong></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Function Breakdown (shared, shown below both boxes) -->
+    <div class="breakdown-panel" id="breakdown-panel" style="display:none;">
+      <div class="breakdown-header">
+        <span id="breakdown-title">Function Breakdown</span>
+        <button class="breakdown-toggle" id="breakdown-toggle" aria-label="Toggle breakdown">▾ Show</button>
+      </div>
+      <div class="breakdown-body" id="breakdown-body"></div>
+    </div>
+
+    <!-- Warnings -->
+    <div class="warnings-panel" id="warnings-panel" style="display:none;">
+      <div class="warnings-header">⚠ Analysis Notes</div>
+      <div class="warnings-body" id="warnings-body"></div>
+    </div>
+
+  </section>
+
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>
